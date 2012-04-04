@@ -2,9 +2,9 @@
 Contributors: dartiss
 Donate link: http://artiss.co.uk/donate
 Tags: README, Markdown, Parser, View, Plugin, Shortcode, Embed
-Requires at least: 2.0.0
-Tested up to: 3.0.1
-Stable tag: 1.0.2
+Requires at least: 2.0
+Tested up to: 3.3.1
+Stable tag: 1.1.1
 
 WP README Parser will display a WordPress plugin's README file in XHTML format, for embedding on a post or page.
 
@@ -34,6 +34,12 @@ For example...
 
 This will display the entire README with the exception of the Changelog and the Plugin meta.
 
+**ignore**
+
+Different from `exclude` this allows to ignore specific lines of the README. Multiple lines should be seperated by double commas (to allow single commas to be be used in the actual line to be ignored). For example...
+
+`[readme ignore='this line,,and this line']Plugin name[/readme]`
+
 **ext**
 
 If screenshots are present then these will be displayed. By default .PNG images will be shown - if the screenshots are in another format, then specify this here (.gif, .jpg or .jpeg). Mixed types are not supported.
@@ -53,6 +59,8 @@ Any links will have a target of `_blank`. If you wish this to be anything else t
 If you wish a link to have a nofollow option (i.e. the tag of `rel="nofollow"`) then specify this as "Yes". By default it won't. For example...
 
 `[readme nofollow=Yes]Plugin name[/readme]`
+
+**For help with this plugin, or simply to comment or get in touch, please read the appropriate section in "Other Notes" for details. This plugin, and all support, is supplied for free, but [donations](http://artiss.co.uk/donate "Donate") are always welcome.**
 
 == Using Simple Content Reveal ==
 
@@ -88,6 +96,31 @@ For example...
 
 `[readme scr_url="http://www.artiss.co.uk" scr_ext=png]Plugin name[/readme]`
 
+== Licence ==
+
+This WordPRess plugin is licensed under the [GPLv2 (or later)](http://wordpress.org/about/gpl/ "GNU General Public License
+").
+
+== Support ==
+
+All of my plugins are supported via [my website](http://www.artiss.co.uk "Artiss.co.uk").
+
+Please feel free to visit the site for plugin updates and development news - either visit the site regularly, follow [my news feed](http://www.artiss.co.uk/feed "RSS News Feed") or [follow me on Twitter](http://www.twitter.com/artiss_tech "Artiss.co.uk on Twitter") (@artiss_tech).
+
+For problems, suggestions or enhancements for this plugin, there is [a dedicated page](http://www.artiss.co.uk/wp-readme-parser "WP README Parser") and [a forum](http://www.artiss.co.uk/forum "WordPress Plugins Forum"). The dedicated page will also list any known issues and planned enhancements.
+
+Alternatively, please [contact me directly](http://www.artiss.co.uk/contact "Contact Me").
+
+**This plugin, and all support, is supplied for free, but [donations](http://artiss.co.uk/donate "Donate") are always welcome.**
+
+== Reviews & Mentions ==
+
+[WPCandy](http://wpcandy.com/reports/wp-readme-parser-plugin-converts-plugins-readme-into-blog-ready-xhtml?utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+wpcandy+%28WPCandy+-+The+Best+of+WordPress%29 "WPCandy") - WP README Parser Plugin converts Plugin's readme into blog-ready XHTML
+
+== Acknowledgements ==
+
+WP README Parser uses [PHP Markdown Extra](http://michelf.com/projects/php-markdown/extra/ "PHP Markdown Extra") by Michel Fortin.
+
 == Installation ==
 
 1. Upload the entire `wp-readme-parser` folder to your `wp-content/plugins/` directory.
@@ -104,7 +137,7 @@ For example...
 
 You can. The whole output is encased in a `<div>` with an `id` of `np-` followed by the plugin name (lower case and spaces converted to dashes).
 
-Each section that has a `<div>` around it with an `id` of `np-` followed by the section name (lower case and spaces converted to dashes)
+Each section that has a `<div>` around it with an `id` of `np-` followed by the section name (lower case and spaces converted to dashes).
 
 The download link has an additional `<div>` around it with an `id` of `np-download-link`.
 
@@ -112,39 +145,49 @@ Screenshots have a `<div>` with an `id` of `np-screenshotx`, where `x` is the sc
 
 Each of these `div`'s can therefore be styled using your theme stylesheet.
 
+= Which version of PHP does this plugin work with? =
+
+It has been tested and been found valid from PHP 4 upwards.
+
 = How can I get help or request possible changes =
 
-Feel free to report any problems, or suggestions for enhancements, to me either via [my contact form](http://www.artiss.co.uk/contact "Contact Me") or by [the plugins' homepage](http://www.artiss.co.uk/wp-readme-parser "WP README Parser").
+Feel free to report any problems, or suggestions for enhancements, to me via [my forum](http://www.artiss.co.uk/forum "WordPress Plugins Forum") or [my contact form](http://www.artiss.co.uk/contact "Contact Me"). However, please check the [dedicated plugin page](http://www.artiss.co.uk/wp-readme-parser "WP README Parser") first for any known bugs or planned enhancements.
 
-== Acknowledgements ==
+== Changelog ==
 
-WP README Parser uses [PHP Markdown Extra](http://michelf.com/projects/php-markdown/extra/ "PHP Markdown Extra") by Michel Fortin.
+= 1.1.1 =
+* Updated Markdown Extra script to latest version - this fixes a number of bugs
 
-== Reviews & Mentions ==
+= 1.1 =
+* Improved code display - particularly code multi-lines
+* Fixed [file fetching bug](http://artiss.co.uk/mantisbt/view.php?id=42 "GET return problem")
+* New option to suppress specific lines
 
-[WPCandy](http://wpcandy.com/reports/wp-readme-parser-plugin-converts-plugins-readme-into-blog-ready-xhtml?utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+wpcandy+%28WPCandy+-+The+Best+of+WordPress%29 "WPCandy") - WP README Parser Plugin converts Plugin’s readme into blog-ready XHTML
-
-== Changelog ==  
-  
-= 1.0 =
-* Initial release
+= 1.0.2 =
+* Screenshots will now be picked from trunk or tag folders, depending on stable tag
+* Improved handling of download link and version numbers
 
 = 1.0.1 =
 * Fix bug where download link didn't work if "Stable Tag" meta was excluded
 * Added check for malformed README file where there are no carriage returnes
 * Output download version number
 
-= 1.0.2 =
-* Screenshots will now be picked from trunk or tag folders, depending on stable tag
-* Improved handling of download link and version numbers
+= 1.0 =
+* Initial release
 
 == Upgrade Notice ==
 
-= 1.0 =
-* Initial release
+= 1.1.1 =
+* Update to fix bugs in PHP Markdown Extra script
+
+= 1.1 =
+* Update to improve code output and file handling or to add new ignore line feature
+
+= 1.0.2 =
+* Update to improve handling of screenshot files
 
 = 1.0.1 =
 * Update to fix a minor bug or to add download version enhancement
 
-= 1.0.2 =
-* Update to improve handling of screenshot files
+= 1.0 =
+* Initial release
