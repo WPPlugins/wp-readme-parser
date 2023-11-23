@@ -21,12 +21,7 @@
 
 function arp_set_plugin_meta( $links, $file ) {
 
-	if ( strpos( $file, 'wp-readme-parser.php' ) !== false ) {
-
-		$links = array_merge( $links, array( '<a href="https://wordpress.org/support/plugin/wp-readme-parser">' . __( 'Support' ) . '</a>' ) );
-
-		$links = array_merge( $links, array( '<a href="http://www.artiss.co.uk/donate">' . __( 'Donate' ) . '</a>' ) );
-	}
+	if ( strpos( $file, 'wp-readme-parser.php' ) !== false ) { $links = array_merge( $links, array( '<a href="https://wordpress.org/support/plugin/wp-readme-parser">' . __( 'Support','wp-readme-parser' ) . '</a>' ) ); }
 
 	return $links;
 }

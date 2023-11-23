@@ -1,14 +1,14 @@
 === Plugin README Parser ===
 Contributors: dartiss
-Donate link: http://artiss.co.uk/donate
-Tags: artiss, embed, markdown, parser, plugin, readme, shortcode, view, wordpress
-Requires at least: 2.0
-Tested up to: 4.3
-Stable tag: 1.2.1
+Tags: adopt-me, embed, markdown, parser, plugin, readme
+Requires at least: 4.6
+Tested up to: 6.4
+Requires PHP: 7.4
+Stable tag: 1.3.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Plugin README Parser will display a WordPress plugin's README file in XHTML format, for embedding on a post or page.
+📑 Embed README content into posts
 
 == Description ==
 
@@ -16,9 +16,12 @@ WordPress README files are formatted using a version of the Markdown language. T
 
 It's ideal for plugin developers who wish to add instructions to their own site without having to duplicate effort.
 
-Features include...
+**Note:**
+**This plugin will no longer be updated, other than for critical security issues. During December 2024, it will be formally closed.**
+**[Find out more here](https://wordpress.org/support/topic/important-please-read-before-posting-6/), including, if you’re a developer, how you can adopt it.**
 
-* XHTML compliant output
+Key features include...
+
 * Convert your markdown README to XHTML and display in any post or page
 * Use shortcodes or a direct PHP function call
 * Responsive output of screenshots
@@ -29,8 +32,13 @@ Features include...
 * Can also omit specific lines of text
 * Extra shortcodes available to display plugin banners and to return specific plugin data (download link, version number, etc)
 * Google Translation suppressed on code output
-* Fully internationalized ready for translations
-* And many more!
+* And much, much more!
+
+Iconography is courtesy of the very talented [Janki Rathod](https://www.fiverr.com/jankirathore) ♥️
+
+👉 Please visit the [Github page](https://github.com/dartiss/plugin-readme-parser "Github") for the latest code development, planned enhancements and known issues 👈
+
+== Getting Started ==
 
 To use, simply add the `[readme]` shortcode to any post or page. An example of use would be...
 
@@ -40,15 +48,13 @@ This would fetch and display the README for this plugin. You can also specify a 
 
 The first heading, which is the name of the plugin, will be automatically suppressed as it is assumed that you have already added this to your post/page or are using it as the title.
 
-This should get you started but for more information and advanced options please read the "Other Notes" tab.
-
 == Additional Shortcode Parameters ==
 
 **exclude**
 
 Each README is divided into a number of sections. If you wish to exclude any from the output then use this parameter to list them.
 
-Before the first section (usually "Description") is a number of pieces of "meta data" about the plugin, including tags, etc. Links are automatically added to these. If, however, you wish to just exclude this data then you should use the section name of "meta". Underneath this data is a short description which will remain in this case. If you want to remove this description and the meta data then use the section name of "head". If you wish to just remove a particular bit of meta data then specify `contributors`, `donate`, `tags`, `requires`, `tested` or `stable`.
+Before the first section (usually "Description") is a number of pieces of "meta data" about the plugin, including tags, etc. Links are automatically added to these. If, however, you wish to just exclude this data then you should use the section name of "meta". Underneath this data is a short description which will remain in this case. If you want to remove this description and the meta data then use the section name of "head". If you wish to just remove a particular bit of meta data then specify `contributors`, `donate`, `tags`, `requires`, `license`, `license uri`, `tested` or `stable`.
 
 For example...
 
@@ -56,9 +62,19 @@ For example...
 
 This will display the entire README with the exception of the Changelog and the Plugin meta.
 
+**include**
+
+The opposite of `exclude` this allows you to specify ONLY the section that you wish to appear. So, using the example from above...
+
+`[readme include="Meta,Changelog"]WP README Parser[/readme]`
+
+This will ONLY show the Meta and Changelog sections of the README file.
+
+The only difference to the exclude command is that you can't include just specific sections of the meta. If you believe that this option is required then please get in touch via the forum.
+
 **ignore**
 
-Different from `exclude` this allows to ignore specific lines of the README. Multiple lines should be seperated by double commas (to allow single commas to be be used in the actual line to be ignored). For example...
+Different from `exclude` this allows to ignore specific lines of the README. Multiple lines should be separated by double commas (to allow single commas to be be used in the actual line to be ignored). For example...
 
 `[readme ignore="this line,,and this line"]WP README Parser[/readme]`
 
@@ -104,6 +120,16 @@ If you specify a README filename instead a name then it will be assumed that the
 
 `[readme name="WP README Parser"]http://plugins.svn.wordpress.org/wp-readme-parser/trunk/readme.txt[/readme]`
 
+**ext**
+
+The extension that your screenshots are stored as - i.e. PNG or JPG.
+
+**assets**
+
+Storing your screenshots in your assets folder? Then set this to 'yes' for them to be read from there. For example...
+
+`[readme assets="yes"]WP README Parser[/readme]`
+
 == Using Content Reveal ==
 
 If you also have the plugin [Content Reveal](https://wordpress.org/plugins/simple-content-reveal/ "Content Reveal") installed, then each section of the README will be collapsable - that is, you can click on the section heading to hide the section content.
@@ -128,7 +154,7 @@ The two images (one for when the content is hidden, another for when it's shown)
 
 For example...
 
-`[readme scr_url="http://www.artiss.co.uk"]WP README Parser[/readme]`
+`[readme scr_url="https://artiss.blog”]WP README Parser[/readme]`
 
 **scr_ext**
 
@@ -136,7 +162,7 @@ Use this specify whether you wish to use PNG or GIF images for your own hide/rev
 
 For example...
 
-`[readme scr_url="http://www.artiss.co.uk" scr_ext="png"]WP README Parser[/readme]`
+`[readme scr_url="https://artiss.blog" scr_ext="png"]WP README Parser[/readme]`
 
 == Using a Function Call ==
 
@@ -178,11 +204,7 @@ There are 4 additional parameters...
 
 An example of usage may be...
 
-`[readme_info name="YouTube Embed" data="download"]Download Artiss YouTube Embed[/readme_info]'
-
-== Licence ==
-
-This WordPress plugin is licensed under the [GPLv2 (or later)](http://wordpress.org/about/gpl/ "GNU General Public License").
+`[readme_info name="YouTube Embed" data="download"]Download YouTube Embed[/readme_info]'
 
 == Reviews & Mentions ==
 
@@ -194,15 +216,16 @@ Plugin README Parser uses [PHP Markdown Extra](http://michelf.com/projects/php-m
 
 == Installation ==
 
-Plugin README Parser can be found and installed via the Plugin menu within WordPress administration. Alternatively, it can be downloaded and installed manually...
+Plugin README Parser can be found and installed via the Plugin menu within WordPress administration (Plugins -> Add New). Alternatively, it can be downloaded from WordPress.org and installed manually...
 
-1. Upload the entire `wp-readme-parser` folder to your wp-content/plugins/ directory.
-2. Activate the plugin through the 'Plugins' menu in WordPress.
-3. That's it, you're done - you just need to add the shortcode!
+1. Upload the entire `wp-readme-parser` folder to your `wp-content/plugins/` directory.
+2. Activate the plugin through the 'Plugins' menu in WordPress administration.
+
+Voila! It's ready to go.
 
 == Screenshots ==
 
-1. Example of [Timed Content](http://www.artiss.co.uk/simple-timed-content "Timed Content") README being displayed on artiss.co.uk website.
+1. Example of [Timed Content](https://artiss.blog/simple-timed-content "Timed Content") README being displayed on artiss.blog website.
 
 == Frequently Asked Questions ==
 
@@ -220,6 +243,45 @@ Each of these `div`'s can therefore be styled using your theme stylesheet.
 
 == Changelog ==
 
+I use semantic versioning, with the first release being 1.0.
+
+= 1.3.7 =
+* Maintenance: Removed donation links
+
+= 1.3.6 =
+* Maintenance: Updated this README to better reflect the new plugin directory format
+* Maintenance: Plugin now works with a minimum WordPress version of 4.6. This also means that various language changes could be made
+* Enhancement: Using Yoda conditions throughout
+
+= 1.3.5 =
+* Bug: Fixed a bug in the internationalization code
+* Maintenance: Updated branding, inc. adding donation links
+
+= 1.3.4 =
+* Maintenance: Updated Markdown script to 1.6.0
+* Maintenance: Updated branding
+* Maintenance: Removed the arp- prefix from the file names
+* Maintenance: Stopped doing the naughty thing of hardcoding the plugin name in the includes
+
+= 1.3.3 =
+* Maintenance: Added text domain and domain path
+
+= 1.3.2 =
+* Maintenance: Minor update to ensure compatibility with another of my plugins
+
+= 1.3.1 =
+* Maintenance: Upgraded PHP Markdown to the latest release.
+
+= 1.3 =
+* Maintenance: Removed deprecated functionality.
+* Enhancement: Added new INCLUDE parameter to allow you to specify only the README sections that you list.
+* Enhancement: Banner function will now return the high DPI banner, if available. It will also check for both PNG and JPG files.
+* Enhancement: Added assets parameter which allows you to force the plugin to look in your assets folder for screenshots.
+* Enhancement: Added license and license URI to meta section.
+* Enhancement: Reduced the ridiculous number of blank lines being output.
+* Bug: Fixed issue (not reported but found when testing this release!) where download links won't work if meta content is suppressed.
+* Bug: Fixed an error (is anybody actually using this plugin?) when trying to display banners.
+
 = 1.2.1 =
 * Maintenance: Changed plugin name
 * Maintenance: Correct support forum link
@@ -228,7 +290,6 @@ Each of these `div`'s can therefore be styled using your theme stylesheet.
 * Maintenance: Split out code and improved code quality
 * Maintenance: Major update to README
 * Maintenance: Updated Artiss Content Reveal function names - was using older, deprecated names
-* Bug: Resolved a number of WP Debug errors
 * Enhancement: NOFOLLOW and TARGET information added to tags
 * Enhancement: Changed DIVs to use CLASS instead of ID
 * Enhancement: You may now specify which version of the README you wish to display
@@ -238,17 +299,18 @@ Each of these `div`'s can therefore be styled using your theme stylesheet.
 * Enhancement: Added responsive output on screenshots
 * Enhancement: You can specify where the download/links section will appear
 * Enhancement: Added `readme_banner` shortcode to display an assigned banner image
-* Enhancement: Added `readme_info` shortcode to output various useful bits of information about the README seperately from the main shortcode
+* Enhancement: Added `readme_info` shortcode to output various useful bits of information about the README separately from the main shortcode
 * Enhancement: Added new `name` parameter. If a filename was specified and the name at the top of the README was not the same as it's held in the WP repository (this plugin is an example) then it would not work. This new parameter allows you to specify a correct plugin name
-* Enhancement: Added internationalisation
+* Enhancement: Added internationalization
 * Enhancement: Added additional meta information to the plugin settings
 * Enhancement: `ext` parameter no longer needed - automatic detection of screenshot extension type
+* Bug: Resolved a number of WP Debug errors
 
 = 1.1.1 =
 * Bug: Updated Markdown Extra script to latest version - this fixes a number of bugs
 
 = 1.1 =
-* Bug: Fixed [file fetching bug](http://artiss.co.uk/mantisbt/view.php?id=42 "GET return problem")
+* Bug: Fixed file fetching bug
 * Enhancement: Improved code display - particularly code multi-lines
 * Enhancement: New option to suppress specific lines
 
@@ -257,32 +319,14 @@ Each of these `div`'s can therefore be styled using your theme stylesheet.
 * Enhancement: Improved handling of download link and version numbers
 
 = 1.0.1 =
-* Bug: Fix bug where download link didn't work if "Stable Tag" meta was excluded
 * Enhancement: Added check for malformed README file where there are no carriage returnes
 * Enhancement: Output download version number
+* Bug: Fix bug where download link didn't work if "Stable Tag" meta was excluded
 
 = 1.0 =
 * Initial release
 
 == Upgrade Notice ==
 
-= 1.2.1 =
-Update to change name and support forum link
-
-= 1.2 =
-Update to add a number of new features
-
-= 1.1.1 =
-Update to fix bugs in PHP Markdown Extra script
-
-= 1.1 =
-Update to improve code output and file handling or to add new ignore line feature
-
-= 1.0.2 =
-Update to improve handling of screenshot files
-
-= 1.0.1 =
-Update to fix a minor bug or to add download version enhancement
-
-= 1.0 =
-Initial release
+= 1.3.7 =
+* Minor maintenance change

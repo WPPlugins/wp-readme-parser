@@ -1,10 +1,12 @@
 <?php
 /*
 Plugin Name: Plugin README Parser
-Description: Show WordPress Plugin README in your Posts
-Version: 1.2.1
+Plugin URI: https://wordpress.org/plugins/wp-readme-parser/
+Description: Display a WordPress plugin's README file in XHTML format, for embedding on a post or page.
+Version: 1.3.7
 Author: David Artiss
-Author URI: http://www.artiss.co.uk
+Author URI: https://artiss.blog
+Text Domain: wp-readme-parser
 */
 
 /**
@@ -15,25 +17,7 @@ Author URI: http://www.artiss.co.uk
 * @package	Artiss-README-Parser
 */
 
-define( 'artiss_readme_parser_version', '1.2.1' );
-
-/**
-* Plugin initialisation
-*
-* Loads the plugin's translated strings
-*
-* @since	1.2
-*/
-
-function arp_plugin_init() {
-
-    $language_dir = plugin_basename( dirname( __FILE__ ) ) . '/languages/';
-
-	load_plugin_textdomain( 'wp-readme_parser', false, $language_dir );
-
-}
-
-add_action( 'init', 'arp_plugin_init' );
+define( 'artiss_readme_parser_version', '1.3.7' );
 
 /**
 * Main Includes
@@ -43,22 +27,19 @@ add_action( 'init', 'arp_plugin_init' );
 * @since	1.2
 */
 
-$functions_dir = WP_PLUGIN_DIR . '/wp-readme-parser/includes/';
+$functions_dir = plugin_dir_path( __FILE__ ) . 'includes/';
 
 // Include all the various functions
 
 if ( is_admin() ) {
 
-    include_once( $functions_dir . 'arp-admin-config.php' );     				        // Various admin. functions
+    include_once( $functions_dir . 'admin-config.php' );			// Various admin. functions
 
 }
 
-include_once( WP_PLUGIN_DIR . '/wp-readme-parser/PHP Markdown Extra/markdown.php' );	// PHP Markdown Extra
+include_once( $functions_dir . 'Michelf/MarkdownExtra.inc.php' );		// PHP Markdown Extra
 
-include_once( $functions_dir . 'arp-functions.php' );     				                // Various functions
+include_once( $functions_dir . 'functions.php' );					// Various functions
 
-include_once( $functions_dir . 'arp-generate-output.php' );				               	// Generate the output
-
-include_once( $functions_dir . 'arp-deprecated.php' );					                // Deprecated functionality
-
+include_once( $functions_dir . 'generate-output.php' );				// Generate the output
 ?>

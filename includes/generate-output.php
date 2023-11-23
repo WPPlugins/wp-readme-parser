@@ -31,13 +31,13 @@ function readme_parser( $paras = '', $content = '' ) {
 
     // Extract parameters
 
-    extract( shortcode_atts( array( 'exclude' => '', 'ext' => '', 'hide' => '', 'scr_url' => '', 'scr_ext' => '' , 'target' => '_blank', 'nofollow' => '', 'ignore' => '', 'cache' => '', 'version' => '', 'mirror' => '', 'links' => 'bottom', 'name' => '' ), $paras ) );
+    extract( shortcode_atts( array( 'assets' => '', 'exclude' => '', 'ext' => '', 'hide' => '', 'include' => '', 'scr_url' => '', 'scr_ext' => '' , 'target' => '_blank', 'nofollow' => '', 'ignore' => '', 'cache' => '', 'version' => '', 'mirror' => '', 'links' => 'bottom', 'name' => '' ), $paras ) );
 
     // Get cached output
 
     $result = false;
     if ( is_numeric( $cache ) ) {
-        $cache_key = 'arp_' . md5( $exclude . $ext . $hide . $scr_url . $scr_ext . $target . $nofollow . $ignore . $cache . $version . $mirror . $content );
+        $cache_key = 'arp_' . md5( $assets . $exclude . $ext . $hide . $include . $scr_url . $scr_ext . $target . $nofollow . $ignore . $cache . $version . $mirror . $content );
         $result = get_transient( $cache_key );
     }
 
@@ -48,14 +48,31 @@ function readme_parser( $paras = '', $content = '' ) {
         $plugin_url = $content;
 
         $exclude = strtolower( $exclude );
+		$include = strtolower( $include );
         $hide = strtolower( $hide );
         $links = strtolower( $links );
 
         $ignore = arp_get_list( $ignore, ',,' );
         $mirror = arp_get_list( $mirror, ',,' );
 
-        if ( strtolower( $nofollow ) == 'yes' ) { $nofollow = ' rel="nofollow"';}
-        if ( $ext == '' ) { $ext = 'png'; } else { $ext = strtolower( $ext ); }
+        if ( 'yes' == strtolower( $nofollow ) ) { $nofollow = ' rel="nofollow"';}
+        if ( 'yes' == strtolower( $assets ) ) { $assets = true; } else { $assets = false; }
+        if ( '' == $ext ) { $ext = 'png'; } else { $ext = strtolower( $ext ); }
+
+		// Work out in advance whether links should be shown
+
+		$show_links = false;
+		if ( '' != $include ) {
+			if ( arp_is_it_excluded( 'links', $include ) ) { $show_links = true; }
+		} else {
+			if ( !arp_is_it_excluded( 'links', $exclude ) ) { $show_links = true; }
+		}
+
+		// Ensure EXCLUDE and INCLUDE parameters aren't both included
+
+		if ( ( '' != $exclude ) && ( '' != $include ) ) {
+			return arp_report_error( __( 'INCLUDE and EXCLUDE parameters cannot both be specified', 'wp-readme-parser' ), 'Plugin README Parser', false );
+		}
 
         // Work out filename and fetch the contents
 
@@ -63,7 +80,7 @@ function readme_parser( $paras = '', $content = '' ) {
 
         // Ensure the file is valid
 
-        if ( $file_data !== false ) {
+        if ( false !== $file_data ) {
 
             if ( isset( $file_data[ 'name' ] ) ) { $plugin_name = $file_data[ 'name' ]; } else { $plugin_name = ''; }
 
@@ -95,15 +112,15 @@ function readme_parser( $paras = '', $content = '' ) {
 
                 // If the line begins with equal signs, replaced with the standard hash equivalent
 
-                if ( substr( $file_array [$i ], 0, 4 ) == '=== ' ) {
+                if ( '=== ' == substr( $file_array [$i ], 0, 4 ) ) {
                     $file_array[ $i ] = str_replace( '===', '#', $file_array[ $i ] );
                     $section = arp_get_section_name( $file_array[ $i ], 1 );
                 } else {
-                    if ( substr( $file_array[ $i ], 0, 3 ) == '== ' ) {
+                    if ( '== ' == substr( $file_array[ $i ], 0, 3 ) ) {
                         $file_array[ $i ] = str_replace( '==', '##' , $file_array[ $i ] );
                         $section = arp_get_section_name( $file_array[ $i ], 2 );
                     } else {
-                        if ( substr( $file_array[ $i ], 0, 2 ) == '= ' ) {
+                        if ( '= ' == substr( $file_array[ $i ], 0, 2 ) ) {
                             $file_array[ $i ] = str_replace( '=', '###', $file_array[ $i ] );
                         }
                     }
@@ -112,19 +129,19 @@ function readme_parser( $paras = '', $content = '' ) {
                 // If an asterisk is used for a list, but it doesn't have a space after it, add one!
                 // This only works if no other asterisks appear in the line
 
-                if ( ( substr( $file_array[ $i ], 0, 1 ) == '*' ) && ( substr( $file_array[ $i ], 0, 2 ) != ' ') && ( strpos( $file_array[ $i ], '*', 1 ) === false ) ) {
+                if ( ( '*' == substr( $file_array[ $i ], 0, 1 ) ) && ( ' ' != substr( $file_array[ $i ], 0, 2 ) ) && ( false === strpos( $file_array[ $i ], '*', 1 ) ) ) {
                     $file_array[ $i ] = '* ' . substr( $file_array[ $i ], 1 );
                 }
 
                 // Track current section. If very top, make it "head" and save as plugin name
 
-                if ( ( $section != $prev_section ) && ( $prev_section == '' ) ) {
+                if ( ( $section != $prev_section ) && ( '' == $prev_section ) ) {
 
                     // If a plugin name was not specified attempt to use the name parameter. If that's not set, assume
                     // it's the one in the README header
 
-                    if ( $plugin_name == '' ) {
-                        if ( $name == '' ) {
+                    if ( '' == $plugin_name ) {
+                        if ( '' == $name ) {
                             $plugin_name = str_replace( ' ', '-', strtolower( $section ) );
                         } else {
                             $plugin_name = name;
@@ -136,56 +153,93 @@ function readme_parser( $paras = '', $content = '' ) {
                     $section = 'head';
                 }
 
-                // Is this an excluded section?
+				if ( '' != $include ) {
 
-                if ( arp_is_it_excluded( $section, $exclude ) ) {
-                    $add_to_output = false;
-                } else {
-                    if ( $section != $prev_section ) {
-                        if ( $div_written ) { $file_combined .= '</div>' . $crlf; }
-                        $file_combined .= $crlf . '<div markdown="1" class="np-' . htmlspecialchars( str_replace( ' ', '-', strtolower( $section ) ) ) . '">' . $crlf;
-                        $div_written = true;
-                    }
-                }
+					// Is this an included section?
 
-                // Is it an excluded line?
+	                if ( arp_is_it_excluded( $section, $include ) ) {
+	                    if ( $section != $prev_section ) {
+	                        if ( $div_written ) { $file_combined .= '</div>' . $crlf; }
+	                        $file_combined .= $crlf . '<div markdown="1" class="np-' . htmlspecialchars( str_replace( ' ', '-', strtolower( $section ) ) ) . '">' . $crlf;
+	                        $div_written = true;
+	                    }
+	                } else {
+	                    $add_to_output = false;
+	                }
 
-                if ( $add_to_output ) {
-                    $exclude_loop = 1;
-                    while ( $exclude_loop <= $ignore[ 0 ] ) {
-                        if ( strpos( $file_array[ $i ], $ignore[ $exclude_loop ], 0 ) !== false ) { $add_to_output = false; }
-                        $exclude_loop++;
-                    }
-                }
+				} else {
 
-                if ( ( strtolower( $section ) == $links ) && ( $section != $prev_section ) ) {
-                    if ( !arp_is_it_excluded( 'links', $exclude ) ) { $file_array[ $i ] = arp_display_links( $download, $target, $nofollow, $version, $mirror, $plugin_name ) . $file_array[ $i ]; }
+					// Is this an excluded section?
+
+					if ( arp_is_it_excluded( $section, $exclude ) ) {
+						$add_to_output = false;
+					} else {
+						if ( $section != $prev_section ) {
+							if ( $div_written ) { $file_combined .= '</div>' . $crlf; }
+							$file_combined .= $crlf . '<div markdown="1" class="np-' . htmlspecialchars( str_replace( ' ', '-', strtolower( $section ) ) ) . '">' . $crlf;
+							$div_written = true;
+						}
+					}
+				}
+
+				// Is it an excluded line?
+
+				if ( $add_to_output ) {
+					$exclude_loop = 1;
+					while ( $exclude_loop <= $ignore[ 0 ] ) {
+						if ( false !== strpos( $file_array[ $i ], $ignore[ $exclude_loop ], 0 ) ) { $add_to_output = false; }
+						$exclude_loop++;
+					}
+				}
+
+                if ( ( $links == strtolower( $section ) ) && ( $section != $prev_section ) ) {
+
+
+                    if ( $show_links ) { $file_array[ $i ] = arp_display_links( $download, $target, $nofollow, $version, $mirror, $plugin_name ) . $file_array[ $i ]; }
                 }
 
                 $prev_section = $section;
+
+				// Get version, download and screenshot details
+
+				if ( 'Stable tag:' == substr( $file_array[ $i ], 0, 11 ) ) {
+
+					$version = substr( $file_array[ $i ], 12 );
+					$download = 'http://downloads.wordpress.org/plugin/' . $plugin_name . '.' . $version . '.zip';
+
+					if ( $assets ) {
+						$screenshot_url = 'http://plugins.svn.wordpress.org/' . $plugin_name . '/assets/';
+					} else {
+						if ( 'trunk' == strtolower( $version ) ) {
+							$screenshot_url = 'http://plugins.svn.wordpress.org/' . $plugin_name . '/trunk/';
+						} else {
+							$screenshot_url = 'http://plugins.svn.wordpress.org/' . $plugin_name . '/tags/' . $version . '/';
+						}
+					}
+				}
 
                 if ( $add_to_output ) {
 
                     // Process meta data from top
 
-                    if ( ( substr( $file_array[ $i ], 0, 13 ) == 'Contributors:' ) or ( substr( $file_array[ $i ], 0, 12 ) == 'Donate link:' ) or ( substr( $file_array[ $i ], 0, 5 ) == 'Tags:' ) or ( substr( $file_array[ $i ], 0, 18 ) == 'Requires at least:' ) or ( substr( $file_array[ $i ], 0, 13 ) == 'Tested up to:' ) or ( substr( $file_array[ $i ], 0, 11 ) == 'Stable tag:' ) ) {
+                    if ( ( 'Contributors:' == substr( $file_array[ $i ], 0, 13 ) ) or ( 'Donate link:' == substr( $file_array[ $i ], 0, 12 ) ) or ( 'Tags:' == substr( $file_array[ $i ], 0, 5 ) ) or ( 'Requires at least:' == substr( $file_array[ $i ], 0, 18 ) ) or ( 'Tested up to:' == substr( $file_array[ $i ], 0, 13 ) ) or ( 'Stable tag:' == substr( $file_array[ $i ], 0, 11 ) ) or ( 'License URI:' == substr( $file_array[ $i ], 0, 12 ) ) or ( 'License:' == substr( $file_array[ $i ], 0, 8 ) ) ) {
 
                         if ( arp_is_it_excluded( 'meta', $exclude ) ) { $add_to_output = false; }
 
-                        if ( ( substr( $file_array[ $i ], 0, 18 ) == 'Requires at least:' ) && ( arp_is_it_excluded( 'requires', $exclude ) ) ) { $add_to_output = false; }
+                        if ( ( 'Requires at least:' == substr( $file_array[ $i ], 0, 18 ) ) && ( arp_is_it_excluded( 'requires', $exclude ) ) ) { $add_to_output = false; }
 
-                        if ( ( substr( $file_array[ $i ], 0, 13 ) == 'Tested up to:' ) && ( arp_is_it_excluded( 'tested', $exclude ) ) ) { $add_to_output = false; }
+                        if ( ( 'Tested up to:' == substr( $file_array[ $i ], 0, 13 ) ) && ( arp_is_it_excluded( 'tested', $exclude ) ) ) { $add_to_output = false; }
 
                         // Show contributors and tags using links to WordPress pages
 
-                        if ( substr( $file_array[ $i ], 0, 13 ) == 'Contributors:' ) {
+                        if ( 'Contributors:' == substr( $file_array[ $i ], 0, 13 ) ) {
                             if ( arp_is_it_excluded( 'contributors', $exclude ) ) {
                                 $add_to_output = false;
                             } else {
                                 $file_array[ $i ] = substr( $file_array[ $i ], 0, 14 ) . arp_strip_list( substr( $file_array[ $i ], 14 ), 'c', $target, $nofollow );
                             }
                         }
-                        if ( substr( $file_array[ $i ], 0, 5 ) == 'Tags:' ) {
+                        if ( 'Tags:' == substr( $file_array[ $i ], 0, 5 ) ) {
                             if ( arp_is_it_excluded( 'tags', $exclude ) ) {
                                 $add_to_output = false;
                             } else {
@@ -195,8 +249,19 @@ function readme_parser( $paras = '', $content = '' ) {
 
                         // If displaying the donation link, convert it to a hyperlink
 
-                        if ( substr( $file_array[ $i ], 0, 12 ) == 'Donate link:' ) {
+                        if ( 'Donate link:' == substr( $file_array[ $i ], 0, 12 ) ) {
                             if ( arp_is_it_excluded( 'donate', $exclude ) ) {
+                                $add_to_output = false;
+                            } else {
+                                $text = substr( $file_array[ $i ], 13 );
+                                $file_array[ $i ] = substr( $file_array[ $i ], 0, 13 ) . '<a href="' . $text . '">' . $text . '</a>';
+                            }
+                        }
+
+                        // If displaying the licence URL, convert it to a hyperlink
+
+                        if ( 'License URI:' == substr( $file_array[ $i ], 0, 12 ) ) {
+                            if ( arp_is_it_excluded( 'license uri', $exclude ) ) {
                                 $add_to_output = false;
                             } else {
                                 $text = substr( $file_array[ $i ], 13 );
@@ -206,17 +271,7 @@ function readme_parser( $paras = '', $content = '' ) {
 
                         // If displaying the latest version, link to download
 
-                        if ( substr( $file_array[ $i ], 0, 11 ) == 'Stable tag:' ) {
-
-                            $version = substr( $file_array[ $i ], 12 );
-                            $download = 'http://downloads.wordpress.org/plugin/' . $plugin_name . '.' . $version . '.zip';
-
-                            if ( strtolower( $version ) == 'trunk' ) {
-                                $screenshot_url = 'http://plugins.svn.wordpress.org/' . $plugin_name . '/trunk/';
-                            } else {
-                                $screenshot_url = 'http://plugins.svn.wordpress.org/' . $plugin_name . '/tags/' . $version . '/';
-                            }
-
+                        if ( 'Stable tag:' == substr( $file_array[ $i ], 0, 11 ) ) {
                             if ( arp_is_it_excluded( 'stable', $exclude ) ) {
                                 $add_to_output = false;
                             } else {
@@ -232,7 +287,7 @@ function readme_parser( $paras = '', $content = '' ) {
 
                 // Display screenshots
 
-                if ( ( $section == 'Screenshots' ) && ( $add_to_output ) && ( $screenshot_url != '' ) ) {
+                if ( ( 'Screenshots' == $section ) && ( $add_to_output ) && ( '' != $screenshot_url ) ) {
                     if ( substr( $file_array[ $i ], 0, strlen( $screenshot ) + 2 ) == $screenshot . '. ' ) {
                         $this_screenshot = $screenshot_url . 'screenshot-' . $screenshot . '.';
 
@@ -248,12 +303,12 @@ function readme_parser( $paras = '', $content = '' ) {
 
                         if ( !$ext ) {
 
-                            $file_array[ $i ] = arp_report_error( sprintf( __( 'Could not find %s image file', 'wp-readme-parser' ), 'screenshot-' . $screenshot ), 'Artiss README Parser', false );
+                            $file_array[ $i ] = arp_report_error( sprintf( __( 'Could not find %s image file', 'wp-readme-parser' ), 'screenshot-' . $screenshot ), 'Plugin README Parser', false );
 
                         } else {
 
                             $file_array[ $i ] = '<img src="' . $this_screenshot . '" alt="' . $plugin_title . ' Screenshot ' . $screenshot . '" title="' . $plugin_title . ' Screenshot ' . $screenshot . '" class="np-screenshot' . $screenshot . '" /><br />' . $crlf . '*' . substr( $file_array[ $i ], strlen( $screenshot ) + 2 ) . '*';
-                            if ( $screenshot != 1 ) { $file_array[ $i ] = '<br /><br />' . $file_array[ $i ]; }
+                            if ( 1 != $screenshot ) { $file_array[ $i ] = '<br /><br />' . $file_array[ $i ]; }
                         }
                         $screenshot++;
                     }
@@ -261,9 +316,9 @@ function readme_parser( $paras = '', $content = '' ) {
 
                 // Add current line to output, assuming not compressed and not a second blank line
 
-                if ( ( ( $file_array[ $i ] != '' ) OR ( !$last_line_blank ) ) && ( $add_to_output ) ) {
+                if ( ( ( '' != $file_array[ $i ] ) OR ( !$last_line_blank ) ) && ( $add_to_output ) ) {
                     $file_combined .= $file_array[ $i ] . $crlf;
-                    if ( $file_array[ $i ] == '' ) { $last_line_blank = true; } else { $last_line_blank = false; }
+                    if ( '' == $file_array[ $i ] ) { $last_line_blank = true; } else { $last_line_blank = false; }
                 }
             }
 
@@ -271,11 +326,11 @@ function readme_parser( $paras = '', $content = '' ) {
 
             // Display links section
 
-            if ( ( !arp_is_it_excluded( 'links', $exclude ) ) && ( $links == 'bottom' ) ) { $file_combined .= arp_display_links( $download, $target, $nofollow, $version, $mirror, $plugin_name ); }
+            if ( ( $show_links ) && ( 'bottom' == $links ) ) { $file_combined .= arp_display_links( $download, $target, $nofollow, $version, $mirror, $plugin_name ); }
 
             // Call Markdown code to convert
 
-            $my_html = Markdown( $file_combined );
+			$my_html = \Michelf\MarkdownExtra::defaultTransform( $file_combined );
 
             // Split HTML again
 
@@ -289,20 +344,21 @@ function readme_parser( $paras = '', $content = '' ) {
 
             for ( $i = 0; $i < $count; $i++ ) {
 
-                // If Artiss Content Reveal plugin is active
+                // If Content Reveal plugin is active
 
-                if (function_exists('simple_content_reveal')) {
+				include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+                if ( is_plugin_active( 'simple-content-reveal/simple-content-reveal.php' ) ) {
 
                     // If line is a sub-heading add the first part of the code
 
-                    if ( substr( $file_array[ $i ], 0, 4 ) == '<h2>' ) {
+                    if ( '<h2>' == substr( $file_array[ $i ], 0, 4 ) ) {
 
                         // Extract title and check if it should be hidden or shown by default
 
                         $title = substr( $file_array[ $i ], 4, strpos( $file_array[ $i ], '</h2>' ) - 4 );
                         if ( arp_is_it_excluded( strtolower( $title ), $hide ) ) { $state = 'hide'; } else { $state = 'show'; }
 
-                        // Call Artiss Content Reveal with heading details and replace current line
+                        // Call Content Reveal with heading details and replace current line
 
                         $file_array[ $i ] = acr_start( '<h2>%image% ' . $title . '</h2>', $title, $state, $scr_url, $scr_ext );
                         $titles_found++;
@@ -310,7 +366,7 @@ function readme_parser( $paras = '', $content = '' ) {
 
                     // If a DIV is found and previous section is not hidden add the end part of code
 
-                    if ( ( $file_array[ $i ] == '</div>' ) && ( $titles_found >0 ) ) {
+                    if ( ( '</div>' == $file_array[ $i ] ) && ( 0 < $titles_found ) ) {
                         $file_array[ $i ] = acr_end() . $crlf . $file_array[ $i ];
                     }
                 }
@@ -330,10 +386,10 @@ function readme_parser( $paras = '', $content = '' ) {
                 // If all code is one line, replace CODE with PRE tags
 
                 if ( ( strpos( $file_array[ $i ], '<code>', 0 ) ) && ( strpos( $file_array[ $i ], '</code>', 0 ) ) ) {
-                    if ( ltrim( strip_tags( substr( $file_array[ $i ], 0, strpos( $file_array[ $i ], '<code>', 0 ) ) ) ) == '' ) { $file_array[ $i ] = str_replace( 'code>', 'pre>', $file_array[ $i ] ); }
+                    if ( '' == ltrim( strip_tags( substr( $file_array[ $i ], 0, strpos( $file_array[ $i ], '<code>', 0 ) ) ) ) ) { $file_array[ $i ] = str_replace( 'code>', 'pre>', $file_array[ $i ] ); }
                 }
 
-                $my_html .= $file_array[ $i ] . $crlf;
+				if ( '' != $file_array[ $i ] ) { $my_html .= $file_array[ $i ] . $crlf; }
             }
 
             // Modify <CODE> and <PRE> with class to suppress translation
@@ -342,16 +398,16 @@ function readme_parser( $paras = '', $content = '' ) {
 
         } else {
 
-            if ( ( strlen( $file_data[ 'file' ] ) > 0 ) && ( substr_count( $file_data[ 'file' ], "\n" ) == 0 ) ) {
-                $my_html = arp_report_error( __( 'Malformed README file - no carriage returns found', 'wp-readme-parser' ), 'Artiss README Parser', false );
+            if ( ( 0 < strlen( $file_data[ 'file' ] ) ) && ( 0 == substr_count( $file_data[ 'file' ], "\n" ) ) ) {
+                $my_html = arp_report_error( __( 'Malformed README file - no carriage returns found', 'wp-readme-parser' ), 'Plugin README Parser', false );
             } else {
-                $my_html = arp_report_error( __( 'README file could not be found or is malformed', 'wp-readme-parser' ) . ' - ' . $plugin_url, 'Artiss README Parser', false );
+                $my_html = arp_report_error( __( 'README file could not be found or is malformed', 'wp-readme-parser' ) . ' - ' . $plugin_url, 'Plugin README Parser', false );
             }
         }
 
         // Send the resultant code back, plus encapsulating DIV and version comments
 
-        $content = '<!-- Artiss README Parser v' . artiss_readme_parser_version . " | http://www.artiss.co.uk/readme-parser -->\n<div class=\"np-notepad\">" . $my_html . "</div>\n<!-- End of Artiss README Parser code -->\n";
+        $content = '<!-- Plugin README Parser v' . artiss_readme_parser_version . " -->\n<div class=\"np-notepad\">" . $my_html . "</div>\n<!-- End of Plugin README Parser code -->\n";
 
         // Cache the results
 
@@ -382,42 +438,75 @@ add_shortcode( 'readme', 'readme_parser' );
 
 function readme_banner( $paras = '', $content = '' ) {
 
+    extract( shortcode_atts( array( 'nofollow' => '' ), $paras ) );
+
+	$output = '';
+
     // Validate the plugin name
 
-    if ( $content == '' ) {
+    if ( '' == $content ) {
 
         // Report error if no name found
 
-        $output = arp_report_error( __( 'No plugin name was supplied for banner', 'wp-readme-parser' ), 'Artiss README Parser', false );
+        return arp_report_error( __( 'No plugin name was supplied for banner', 'wp-readme-parser' ), 'Plugin README Parser', false );
 
     } else {
 
-        // Build the banner URL
+		$file_found = true;
 
-        if ( strtolower( $nofollow ) == 'yes' ) { $nofollow = ' rel="nofollow"'; }
+        if ( 'yes' == strtolower( $nofollow ) ) { $nofollow = ' rel="nofollow"'; }
 
         $name = str_replace( ' ', '-', strtolower( $content ) );
 
-        $url = 'http://plugins.svn.wordpress.org/' . $name . '/assets/banner-772x250.';
+        // Build the 1544 banner URL
 
-        // Check the banner exists - if it does, return it
+        $url = 'http://plugins.svn.wordpress.org/' . $name . '/assets/banner-1544x500.';
+		$ext = 'png';
 
-        $img_check = arp_check_img_exists( $url, 'png' );
+        // Check if the PNG banner exists
+
+        $img_check = arp_check_img_exists( $url, $ext );
+
+		// Check if the JPG banner exists
 
         if ( !$img_check ) {
 
-            $output = '';
+			$ext = 'jpg';
+			$img_check = arp_check_img_exists( $url, $ext );
 
-        } else {
+			if ( !$img_check ) {
 
-            $output = '<div style="max-width: 100%;"><img src="' . $url . 'png" alt="' . $content . ' Banner" title="' . $content . ' Banner" /></div>';
+				// Build the banner 772 URL
 
-        }
+				$url = 'http://plugins.svn.wordpress.org/' . $name . '/assets/banner-772x250.';
+				$ext = 'png';
 
+				// Check if the PNG banner exists
+
+				$img_check = arp_check_img_exists( $url, $ext );
+
+				// Check if the JPG banner exists
+
+				if ( !$img_check ) {
+
+					$ext = 'jpg';
+					$img_check = arp_check_img_exists( $url, $ext );
+
+					if ( !$img_check ) { $file_found = false; }
+
+				}
+			}
+		}
+
+		// If the file was found now return the correct image HTML
+
+		if ( $file_found ) {
+
+            $output = '<div style="max-width: 100%;"><img src="' . $url . $ext . '" alt="' . $content . ' Banner" title="' . $content . ' Banner" /></div>';
+		}
     }
 
-    return $output;
-
+	return $output;
 }
 
 add_shortcode( 'readme_banner', 'readme_banner' );
@@ -442,7 +531,7 @@ function readme_info( $paras = '', $content = '' ) {
     $result = false;
     $output = '';
     $data = strtolower( $data );
-    if ( strtolower( $nofollow ) == 'yes' ) { $nofollow = ' rel="nofollow"'; }
+    if ( 'yes' == strtolower( $nofollow ) ) { $nofollow = ' rel="nofollow"'; }
 
     // Get the cache
 
@@ -458,7 +547,7 @@ function readme_info( $paras = '', $content = '' ) {
         $file_data = arp_get_readme( $name );
         $plugin_name = $file_data[ 'name' ];
 
-        if ( $file_data !== false ) {
+        if ( false !== $file_data ) {
 
             // Split file into array based on CRLF
 
@@ -476,10 +565,10 @@ function readme_info( $paras = '', $content = '' ) {
 
                 // If first record extract plugin name
 
-                if ( ( $plugin_name == '' ) && ( $i == 0 ) ) {
+                if ( ( '' == $plugin_name ) && ( 0 == $i ) ) {
 
                     $pos = strpos( $file_array [ 0 ], ' ===' );
-                    if ( $pos !== false ) {
+                    if ( false !== $pos ) {
                         $plugin_name = substr( $file_array[ 0 ], 4, $pos - 4 );
                         $plugin_name = str_replace( ' ', '-', strtolower( $plugin_name ) );
                     }
@@ -487,7 +576,7 @@ function readme_info( $paras = '', $content = '' ) {
 
                 // Extract version number
 
-                if ( substr( $file_array[ $i ], 0, 11 ) == 'Stable tag:' ) { $version = substr( $file_array[ $i ], 12 ); }
+                if ( 'Stable tag:' == substr( $file_array[ $i ], 0, 11 ) ) { $version = substr( $file_array[ $i ], 12 ); }
             }
 
             // Save cache
@@ -500,7 +589,7 @@ function readme_info( $paras = '', $content = '' ) {
 
         } else {
 
-            $output = arp_report_error( __( 'README file could not be found or is malformed', 'wp-readme-parser' ) . ' - ' . $name, 'Artiss README Parser', false );
+            $output = arp_report_error( __( 'README file could not be found or is malformed', 'wp-readme-parser' ) . ' - ' . $name, 'Plugin README Parser', false );
         }
     } else {
 
@@ -515,47 +604,47 @@ function readme_info( $paras = '', $content = '' ) {
 
         // If download link requested build the URL
 
-        if ( $data == 'download' ) {
-            if ( ( $plugin_name != '' ) && ( $version != '' ) ) {
+        if ( 'download' == $data ) {
+            if ( ( '' != $plugin_name ) && ( '' != $version ) ) {
                 $output = '<a href="http://downloads.wordpress.org/plugin/' . $plugin_name . '.' . $version . '.zip" target="' . $target . '"' . $nofollow . '>' . $content. '</a>';
             } else {
-                $output = arp_report_error( __( 'The name and/or version number could not be found in the README', 'wp-readme-parser' ), 'Artiss README Parser', false );
+                $output = arp_report_error( __( 'The name and/or version number could not be found in the README', 'wp-readme-parser' ), 'Plugin README Parser', false );
             }
         }
 
         // If version number requested return it
 
-        if ( $data == 'version' ) {
-            if ( $version != '' ) {
+        if ( 'version' == $data ) {
+            if ( '' != $version ) {
                 $output = $version;
             } else {
-                $output = arp_report_error( __( 'Version number not found in the README', 'wp-readme-parser' ), 'Artiss README Parser', false );
+                $output = arp_report_error( __( 'Version number not found in the README', 'wp-readme-parser' ), 'Plugin README Parser', false );
             }
         }
 
         // If forum link requested build the URL
 
-        if ( $data == 'forum' ) {
-            if ( $plugin_name != '' ) {
+        if ( 'forum' == $data ) {
+            if ( '' != $plugin_name ) {
                 $output = '<a href="http://wordpress.org/tags/' . $plugin_name . '" target="' . $target . '"' . $nofollow . '>' . $content . '</a>';
             } else {
-                $output = arp_report_error( __( 'Plugin name not supplied', 'wp-readme-parser' ), 'Artiss README Parser', false );
+                $output = arp_report_error( __( 'Plugin name not supplied', 'wp-readme-parser' ), 'Plugin README Parser', false );
             }
         }
 
         // If WordPress link requested build the URL
 
-        if ( $data == 'wordpress' ) {
-            if ( $plugin_name != '' ) {
+        if ( 'wordpress' == $data ) {
+            if ( '' != $plugin_name ) {
                 $output = '<a href="http://wordpress.org/extend/plugins/' . $plugin_name . '/" target="' . $target . '"' . $nofollow . '>' . $content . '</a>';
             } else {
-                $output = arp_report_error( __( 'Plugin name not supplied', 'wp-readme-parser' ), 'Artiss README Parser', false );
+                $output = arp_report_error( __( 'Plugin name not supplied', 'wp-readme-parser' ), 'Plugin README Parser', false );
             }
         }
 
         // Report an error if the data parameter was invalid or missing
 
-        if ( $output == '' ) { $output = arp_report_error( __( 'The data parameter was invalid or missing', 'wp-readme-parser' ), 'Artiss README Parser', false ); }
+        if ( '' == $output ) { $output = arp_report_error( __( 'The data parameter was invalid or missing', 'wp-readme-parser' ), 'Plugin README Parser', false ); }
 
     }
 
