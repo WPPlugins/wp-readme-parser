@@ -4,7 +4,7 @@ Tags: adopt-me, embed, markdown, parser, plugin, readme
 Requires at least: 4.6
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 1.3.7
+Stable tag: 1.3.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -245,6 +245,9 @@ Each of these `div`'s can therefore be styled using your theme stylesheet.
 
 I use semantic versioning, with the first release being 1.0.
 
+= 1.3.8 =
+* Maintenance: Added notices about the plugin closure
+
 = 1.3.7 =
 * Maintenance: Removed donation links
 
@@ -328,5 +331,5 @@ I use semantic versioning, with the first release being 1.0.
 
 == Upgrade Notice ==
 
-= 1.3.7 =
-* Minor maintenance change
+= 1.3.8 =
+* Maintenance: Added notices about the plugin closure
